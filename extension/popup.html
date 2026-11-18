@@ -1,0 +1,60 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>My Jen</title>
+  <style>
+    body {
+      width: 280px;
+      padding: 18px;
+      font-family: Arial, sans-serif;
+      background: #F7F5F2;
+      color: #5D4744;
+    }
+
+    h2 { margin: 0 0 8px; }
+
+    p {
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #A37F81;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    #message {
+      margin-top: 14px;
+      padding: 10px;
+      border-radius: 8px;
+      background: #F0E5E3;
+      overflow-wrap: anywhere;
+    }
+
+    .success { color: #27643B; background: #E5EEE5 !important; }
+    .error { color: #A32D2D; background: #FCE8E6 !important; }
+  </style>
+</head>
+<body>
+  <h2>My Jen</h2>
+  <p>Extract and track the job you're viewing.</p>
+
+  <button id="extract">Extract this job</button>
+
+  <p id="message" aria-live="polite">Ready to extract.</p>
+
+  <script src="popup.js"></script>
+</body>
+</html>

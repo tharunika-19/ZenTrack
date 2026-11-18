@@ -1,0 +1,47 @@
+
+{
+  "manifest_version": 3,
+  "name": "My Jen - Job Tracker",
+  "version": "1.0.0",
+  "description": "Extract and track job opportunities.",
+  "permissions": ["activeTab", "storage"],
+   "host_permissions": [
+  "http://localhost:3000/*",
+  "https://*.linkedin.com/*",
+  "https://*.internshala.com/*",
+  "https://*.naukri.com/*",
+  "https://*.wellfound.com/*",
+  "https://*.unstop.com/*"
+],
+"background": {
+  "service_worker": "background.js"
+},
+"content_scripts": [
+  {
+    "matches": [
+      "https://*.linkedin.com/*",
+      "https://*.internshala.com/*",
+      "https://*.naukri.com/*",
+      "https://*.wellfound.com/*",
+      "https://*.unstop.com/*"
+    ],
+    "js": ["content.js"],
+    "run_at": "document_idle"
+  }
+],
+  "action": {
+    "default_popup": "popup.html"
+  },
+
+  "icons": {
+  "16": "icon16.png",
+  "48": "icon48.png",
+  "128": "icon128.png"
+},
+"default_icon": {
+  "16": "icon16.png",
+  "48": "icon48.png",
+  "128": "icon128.png"
+}
+  
+}
