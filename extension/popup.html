@@ -5,14 +5,16 @@
   <title>My Jen</title>
   <style>
     body {
-      width: 280px;
+      width: 300px;
       padding: 18px;
       font-family: Arial, sans-serif;
       background: #F7F5F2;
       color: #5D4744;
     }
 
-    h2 { margin: 0 0 8px; }
+    h2 {
+      margin: 0 0 6px;
+    }
 
     p {
       font-size: 13px;
@@ -22,12 +24,21 @@
     button {
       width: 100%;
       padding: 12px;
-      background: #A37F81;
-      color: white;
       border: none;
       border-radius: 8px;
       cursor: pointer;
       font-size: 14px;
+      margin-top: 8px;
+    }
+
+    #dashboard {
+      background: #806C69;
+      color: white;
+    }
+
+    #extract {
+      background: #A37F81;
+      color: white;
     }
 
     button:disabled {
@@ -43,17 +54,30 @@
       overflow-wrap: anywhere;
     }
 
-    .success { color: #27643B; background: #E5EEE5 !important; }
-    .error { color: #A32D2D; background: #FCE8E6 !important; }
+    .success {
+      color: #27643B;
+      background: #E5EEE5 !important;
+    }
+
+    .error {
+      color: #A32D2D;
+      background: #FCE8E6 !important;
+    }
   </style>
 </head>
+
 <body>
   <h2>My Jen</h2>
-  <p>Extract and track the job you're viewing.</p>
+  <p>Your personal career companion.</p>
 
+  <button id="dashboard">Open My Jen Dashboard</button>
+
+  <hr style="border: 0; border-top: 1px solid #E7DDDA; margin: 16px 0;">
+
+  <p>Viewing a job opportunity?</p>
   <button id="extract">Extract this job</button>
 
-  <p id="message" aria-live="polite">Ready to extract.</p>
+  <p id="message" aria-live="polite">Ready.</p>
 
   <script src="popup.js"></script>
 </body>

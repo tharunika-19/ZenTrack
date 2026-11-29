@@ -1,7 +1,25 @@
 
+const dashboardButton = document.getElementById("dashboard");
 const button = document.getElementById("extract");
 const message = document.getElementById("message");
 
+// Dashboard URL — temporary local development address.
+const DASHBOARD_URL = "http://localhost:3000";
+
+// Open My Jen dashboard in a new tab.
+dashboardButton.addEventListener("click", async () => {
+  try {
+    await chrome.tabs.create({
+      url: DASHBOARD_URL
+    });
+    window.close();
+  } catch (error) {
+    message.textContent = "Could not open the dashboard.";
+    message.className = "error";
+  }
+});
+
+// Manually extract the current job.
 button.addEventListener("click", async () => {
   button.disabled = true;
   message.className = "";
@@ -21,10 +39,14 @@ button.addEventListener("click", async () => {
       action: "EXTRACT_JOB"
     });
 
-    if (!response?.job?.company ||
-        !response?.job?.role ||
-        response.job.company === "Unknown company") {
-      throw new Error("Could not identify the company or job title. Open the actual job listing.");
+    if (
+      !response?.job?.company ||
+      !response?.job?.role ||
+      response.job.company === "Unknown company"
+    ) {
+      throw new Error(
+        "Could not identify the company or job title. Open the actual job listing."
+      );
     }
 
     message.textContent = "Saving " + response.job.role + "...";
@@ -35,18 +57,23 @@ button.addEventListener("click", async () => {
     });
 
     if (!result?.success) {
-      throw new Error(result?.error || "The job could not be saved.");
+      throw new Error(
+        result?.error || "The job could not be saved."
+      );
     }
 
     if (result.duplicate) {
-      message.textContent = "Already tracked! This job was not added again.";
+      message.textContent =
+        "Already tracked! This job was not added again.";
     } else {
-      message.textContent = "Saved successfully! " +
-        response.job.role + " at " + response.job.company;
-      message.className = "success";
+      message.textContent =
+        "Saved successfully! " +
+        response.job.role +
+        " at " +
+        response.job.company;
     }
 
-    if (result.duplicate) message.className = "success";
+    message.className = "success";
 
   } catch (error) {
     message.textContent =

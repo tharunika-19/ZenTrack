@@ -2,8 +2,8 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
+
 export async function GET() {
-  // Keep the service-role API local during development.
   if (process.env.NODE_ENV !== "development") {
     return NextResponse.json(
       { error: "Not available" },
@@ -21,6 +21,8 @@ export async function GET() {
       .order("created_at", { ascending: false });
 
     if (error) {
+      console.error("SUPABASE QUERY ERROR:", error);
+
       return NextResponse.json(
         { error: error.message },
         { status: 500 }
@@ -31,13 +33,21 @@ export async function GET() {
       success: true,
       jobs: data,
     });
+
   } catch (error) {
+    console.error("GET /api/jobs FAILED:", error);
+
     return NextResponse.json(
-      { error: "Could not fetch jobs." },
+      {
+        error: error instanceof Error
+          ? error.message
+          : String(error),
+      },
       { status: 500 }
     );
   }
 }
+
 
 export async function POST(request: Request) {
   if (process.env.NODE_ENV !== "development") {
