@@ -5,8 +5,9 @@ import { useEffect, useMemo, useState } from "react";
 import {
   LayoutDashboard, Eye, BriefcaseBusiness, Search, Plus, ExternalLink,
   Menu, X, CheckCircle2, MessageCircle, Bell, Send, Sparkles, RefreshCw,
-  Trash2
+  Trash2,LogOut
 } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
 import Reminders from "@/components/Reminders";
 
 type JobStatus = "viewed" | "applied";
@@ -98,6 +99,7 @@ export default function Home() {
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [form, setForm] = useState(emptyForm);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   const [chatOpen, setChatOpen] = useState(false);
   const [chatInput, setChatInput] = useState("");
@@ -135,6 +137,31 @@ export default function Home() {
       setLoading(false);
     }
   }
+  async function handleLogout() {
+  if (loggingOut) return;
+
+  setLoggingOut(true);
+
+  try {
+    const supabase = createClient();
+
+    const { error } = await supabase.auth.signOut();
+
+    if (error) {
+      throw error;
+    }
+
+    window.location.replace("/login");
+  } catch (err) {
+    alert(
+      err instanceof Error
+        ? err.message
+        : "Could not log out. Please try again."
+    );
+
+    setLoggingOut(false);
+  }
+}
 
   useEffect(() => {
     void loadJobs();
@@ -480,12 +507,23 @@ export default function Home() {
           })}
         </nav>
 
-        <div className="mt-auto rounded-xl border border-white/25 bg-white/10 p-4">
-          <p className="text-sm font-medium">Keep moving forward!</p>
-          <p className="mt-1 text-xs text-white/75">
-            Every opportunity starts with one step.
-          </p>
-        </div>
+        <div className="mt-auto">
+  <div className="rounded-xl border border-white/25 bg-white/10 p-4">
+    <p className="text-sm font-medium">Keep moving forward!</p>
+    <p className="mt-1 text-xs text-white/75">
+      Every opportunity starts with one step.
+    </p>
+  </div>
+
+  <button
+    onClick={handleLogout}
+    disabled={loggingOut}
+    className="mt-4 flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm text-white/90 transition hover:bg-white/15 disabled:opacity-60"
+  >
+    <LogOut size={19} />
+    {loggingOut ? "Logging out..." : "Logout"}
+  </button>
+</div>
       </aside>
 
       <main className="min-h-screen md:ml-64">
