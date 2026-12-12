@@ -1,77 +1,119 @@
 
 import { NextResponse } from "next/server";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
 
-
+// GET: Fetch only the logged-in user's active jobs
 export async function GET() {
-  if (process.env.NODE_ENV !== "development") {
-    return NextResponse.json(
-      { error: "Not available" },
-      { status: 404 }
-    );
-  }
-
   try {
-    const supabase = createAdminClient();
+    console.log("STEP 1: GET jobs API started");
 
-    const { data, error } = await supabase
+    const supabase = await createClient();
+
+    console.log("STEP 2: Supabase client created");
+
+    const {
+      data: authData,
+      error: authError,
+    } = await supabase.auth.getClaims();
+
+    const userId = authData?.claims?.sub;
+
+    console.log("STEP 3: Authentication check", {
+      hasClaims: !!authData?.claims,
+      hasUserId: typeof userId === "string",
+      authError: authError?.message,
+    });
+
+    if (authError || typeof userId !== "string") {
+      return NextResponse.json(
+        { error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
+
+    console.log("STEP 4: Authenticated user confirmed");
+
+    const { data: jobs, error: jobsError } = await supabase
       .from("jobs")
       .select("*")
+      .eq("user_id", userId)
       .is("archived_at", null)
       .order("created_at", { ascending: false });
 
-    if (error) {
-      console.error("SUPABASE QUERY ERROR:", error);
+    if (jobsError) {
+      console.error("SUPABASE QUERY ERROR:", jobsError);
 
       return NextResponse.json(
-        { error: error.message },
+        { error: "Could not fetch jobs." },
         { status: 500 }
       );
     }
 
+    console.log("STEP 5: Jobs fetched successfully");
+
     return NextResponse.json({
       success: true,
-      jobs: data,
+      jobs,
     });
 
   } catch (error) {
     console.error("GET /api/jobs FAILED:", error);
 
     return NextResponse.json(
-      {
-        error: error instanceof Error
-          ? error.message
-          : String(error),
-      },
+      { error: "Could not fetch jobs." },
       { status: 500 }
     );
   }
 }
 
 
+// POST: Create a job for the logged-in user
 export async function POST(request: Request) {
-  if (process.env.NODE_ENV !== "development") {
-    return NextResponse.json(
-      { error: "Not available" },
-      { status: 404 }
-    );
-  }
-
   try {
+    const supabase = await createClient();
+
+    const {
+      data: authData,
+      error: authError,
+    } = await supabase.auth.getClaims();
+
+    const userId = authData?.claims?.sub;
+
+    if (authError || typeof userId !== "string") {
+      return NextResponse.json(
+        { error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
+
     const body = await request.json();
 
-    if (!body.company?.trim() || !body.role?.trim()) {
+    if (
+      typeof body.company !== "string" ||
+      typeof body.role !== "string" ||
+      !body.company.trim() ||
+      !body.role.trim()
+    ) {
       return NextResponse.json(
         { error: "Company and role are required." },
         { status: 400 }
       );
     }
 
-    const supabase = createAdminClient();
+    if (
+      body.status !== undefined &&
+      !["viewed", "applied"].includes(body.status)
+    ) {
+      return NextResponse.json(
+        { error: "Invalid job status." },
+        { status: 400 }
+      );
+    }
 
-    const { data, error } = await supabase
+    const { data: job, error: insertError } = await supabase
       .from("jobs")
       .insert({
+        user_id: userId,
         company: body.company.trim(),
         role: body.role.trim(),
         location: body.location || null,
@@ -83,18 +125,23 @@ export async function POST(request: Request) {
       .select()
       .single();
 
-    if (error) {
+    if (insertError) {
+      console.error("CREATE JOB ERROR:", insertError);
+
       return NextResponse.json(
-        { error: error.message },
+        { error: "Could not save the job." },
         { status: 500 }
       );
     }
 
     return NextResponse.json(
-      { success: true, job: data },
+      { success: true, job },
       { status: 201 }
     );
-  } catch {
+
+  } catch (error) {
+    console.error("POST /api/jobs FAILED:", error);
+
     return NextResponse.json(
       { error: "Could not save the job." },
       { status: 500 }
@@ -103,45 +150,69 @@ export async function POST(request: Request) {
 }
 
 
+// PATCH: Update only the logged-in user's job
 export async function PATCH(request: Request) {
-  if (process.env.NODE_ENV !== "development") {
-    return NextResponse.json(
-      { error: "Not available" },
-      { status: 404 }
-    );
-  }
-
   try {
+    const supabase = await createClient();
+
+    const {
+      data: authData,
+      error: authError,
+    } = await supabase.auth.getClaims();
+
+    const userId = authData?.claims?.sub;
+
+    if (authError || typeof userId !== "string") {
+      return NextResponse.json(
+        { error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
+
     const body = await request.json();
 
-    if (!body.id || !["viewed", "applied"].includes(body.status)) {
+    if (
+      !body.id ||
+      !["viewed", "applied"].includes(body.status)
+    ) {
       return NextResponse.json(
         { error: "Invalid job ID or status." },
         { status: 400 }
       );
     }
 
-    const supabase = createAdminClient();
-
-    const { data, error } = await supabase
+    const { data: job, error: updateError } = await supabase
       .from("jobs")
       .update({ status: body.status })
       .eq("id", body.id)
+      .eq("user_id", userId)
       .select()
-      .single();
+      .maybeSingle();
 
-    if (error) {
+    if (updateError) {
+      console.error("UPDATE JOB ERROR:", updateError);
+
       return NextResponse.json(
-        { error: error.message },
+        { error: "Could not update job." },
         { status: 500 }
+      );
+    }
+
+    if (!job) {
+      return NextResponse.json(
+        { error: "Job not found." },
+        { status: 404 }
       );
     }
 
     return NextResponse.json({
       success: true,
-      job: data,
+      job,
     });
-  } catch {
+
+  } catch (error) {
+    console.error("PATCH /api/jobs FAILED:", error);
+
     return NextResponse.json(
       { error: "Could not update job." },
       { status: 500 }
@@ -150,15 +221,25 @@ export async function PATCH(request: Request) {
 }
 
 
+// DELETE: Delete only the logged-in user's applied job
 export async function DELETE(request: Request) {
-  if (process.env.NODE_ENV !== "development") {
-    return NextResponse.json(
-      { error: "Not available" },
-      { status: 404 }
-    );
-  }
-
   try {
+    const supabase = await createClient();
+
+    const {
+      data: authData,
+      error: authError,
+    } = await supabase.auth.getClaims();
+
+    const userId = authData?.claims?.sub;
+
+    if (authError || typeof userId !== "string") {
+      return NextResponse.json(
+        { error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
+
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");
 
@@ -169,23 +250,24 @@ export async function DELETE(request: Request) {
       );
     }
 
-    const supabase = createAdminClient();
-
-    const { data, error } = await supabase
+    const { data: deletedJobs, error: deleteError } = await supabase
       .from("jobs")
       .delete()
       .eq("id", id)
+      .eq("user_id", userId)
       .eq("status", "applied")
       .select("id");
 
-    if (error) {
+    if (deleteError) {
+      console.error("DELETE JOB ERROR:", deleteError);
+
       return NextResponse.json(
-        { error: error.message },
+        { error: "Could not delete the job." },
         { status: 500 }
       );
     }
 
-    if (!data || data.length === 0) {
+    if (!deletedJobs || deletedJobs.length === 0) {
       return NextResponse.json(
         { error: "Applied job not found." },
         { status: 404 }
@@ -194,11 +276,11 @@ export async function DELETE(request: Request) {
 
     return NextResponse.json({
       success: true,
-      message: "Applied job deleted successfully."
+      message: "Applied job deleted successfully.",
     });
 
   } catch (error) {
-    console.error("DELETE jobs error:", error);
+    console.error("DELETE /api/jobs FAILED:", error);
 
     return NextResponse.json(
       { error: "Could not delete the job." },
