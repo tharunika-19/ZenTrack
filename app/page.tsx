@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   LayoutDashboard, Eye, BriefcaseBusiness, Search, Plus, ExternalLink,
   Menu, X, CheckCircle2, MessageCircle, Bell, Send, Sparkles, RefreshCw,
-  Trash2,LogOut
+  Trash2,LogOut,ChevronDown, UserRound
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import Reminders from "@/components/Reminders";
@@ -101,6 +101,10 @@ export default function Home() {
   const [form, setForm] = useState(emptyForm);
   const [loggingOut, setLoggingOut] = useState(false);
 
+  const [profileName, setProfileName] = useState("Loading...");
+  const [profileEmail, setProfileEmail] = useState("");
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+
   const [chatOpen, setChatOpen] = useState(false);
   const [chatInput, setChatInput] = useState("");
   const [chatLoading, setChatLoading] = useState(false);
@@ -137,6 +141,27 @@ export default function Home() {
       setLoading(false);
     }
   }
+  async function loadProfile() {
+  const supabase = createClient();
+
+  const { data, error } = await supabase.auth.getUser();
+
+  if (error || !data.user) {
+    console.error("Could not load user profile:", error);
+    return;
+  }
+
+  const user = data.user;
+
+  const displayName =
+    user.user_metadata?.display_name ||
+    user.user_metadata?.full_name ||
+    user.email?.split("@")[0] ||
+    "User";
+
+  setProfileName(displayName);
+  setProfileEmail(user.email || "");
+}
   async function handleLogout() {
   if (loggingOut) return;
 
@@ -164,8 +189,9 @@ export default function Home() {
 }
 
   useEffect(() => {
-    void loadJobs();
-  }, []);
+  void loadJobs();
+  void loadProfile();
+}, []);
 
   const viewedJobs = useMemo(
     () => jobs.filter(j => j.status === "viewed"),
@@ -546,9 +572,61 @@ export default function Home() {
               Ask My Jen
             </button>
 
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#A37F81] text-white">
-              T
-            </div>
+            <div className="relative">
+  <button
+    onClick={() => setProfileMenuOpen(!profileMenuOpen)}
+    className="flex items-center gap-2 rounded-xl p-1.5 transition hover:bg-[#F0E5E3]"
+  >
+    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#A37F81] text-white font-semibold">
+      {profileName.charAt(0).toUpperCase()}
+    </div>
+
+    <div className="hidden text-left sm:block">
+      <p className="text-sm font-medium text-[#5D4744]">
+        {profileName}
+      </p>
+      <p className="text-xs text-[#806C69]">
+        My account
+      </p>
+    </div>
+
+    <ChevronDown size={16} className="text-[#806C69]" />
+  </button>
+
+  {profileMenuOpen && (
+    <div className="absolute right-0 top-14 z-50 w-64 overflow-hidden rounded-xl border border-[#E7DDDA] bg-white shadow-lg">
+      <div className="border-b border-[#E7DDDA] p-4">
+        <p className="font-medium text-sm">{profileName}</p>
+        <p className="mt-1 break-all text-xs text-[#806C69]">
+          {profileEmail}
+        </p>
+      </div>
+
+      <button
+        onClick={() => {
+          setProfileMenuOpen(false);
+          setActiveTab("Profile");
+        }}
+        className="flex w-full items-center gap-3 px-4 py-3 text-sm hover:bg-[#F7F5F2]"
+      >
+        <UserRound size={17} />
+        My Profile
+      </button>
+
+      <button
+        onClick={() => {
+          setProfileMenuOpen(false);
+          void handleLogout();
+        }}
+        disabled={loggingOut}
+        className="flex w-full items-center gap-3 border-t border-[#E7DDDA] px-4 py-3 text-sm text-red-600 hover:bg-red-50"
+      >
+        <LogOut size={17} />
+        {loggingOut ? "Logging out..." : "Logout"}
+      </button>
+    </div>
+  )}
+</div>
           </div>
         </header>
 
