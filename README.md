@@ -1,230 +1,294 @@
-# My Jen – AI-Powered Job & Internship Tracker
 
-**Your personal career companion to organize, track, and manage job and internship opportunities.**
+# My Jen — Personal AI-Powered Job Tracker
 
-My Jen is a full-stack job and internship tracking application designed to make the job search process more organized and manageable. It combines a Chrome Extension, an interactive web dashboard, a database, and AI-powered assistance to help users keep track of opportunities in one place.
+A personal AI-powered job tracking platform that helps job seekers organize opportunities, track applications, manage reminders, and interact with their job data through an AI assistant.
 
-Instead of manually maintaining spreadsheets or losing track of interesting opportunities, My Jen provides a centralized workspace to manage your job-search journey.
+## Overview
 
----
+Job searching involves multiple platforms, scattered application details, and difficulty tracking applications and follow-ups.
 
-## ✨ Features
+**My Jen** brings the job search process into one centralized workspace with a web dashboard, Chrome extension, and AI-powered assistant.
 
-### 🔍 1. Chrome Extension – Job Extraction
-- Extract job details directly from supported job portals.
-- Manually capture job information with a single click.
-- Save extracted opportunities to your personal dashboard.
-- Avoid duplicate job entries.
+## Features
 
-### 📊 2. Personal Dashboard
-- View an overview of your job-search activity.
-- Track the total number of jobs viewed and applied to.
-- Organize opportunities in separate sections.
-- Manage your career-search activity from one place.
+### 1. Job Tracking Dashboard
+- Centralized dashboard for managing job opportunities.
+- Separate views for viewed and applied jobs.
+- Track company, role, job description, and source platform.
+- Update job statuses.
+- Search and organize saved opportunities.
+- Archive and manage job records.
 
-### 💼 3. Job & Application Tracking
-- Maintain separate **Viewed Jobs** and **Applied Jobs** sections.
-- Track application status.
-- Store important job information, including company, role, location, and application link.
-- Manage and delete applied job entries.
+### 2. Chrome Extension
+- Extract job details from supported job portals.
+- Manual job extraction through an explicit user action.
+- Prevents automatic saving of every visited job page.
+- Quick access to the My Jen dashboard.
 
-### 🤖 4. AI-Powered Career Assistant
-- Integrated an AI chatbot using OpenRouter.
-- Ask questions about your tracked job opportunities.
-- Get assistance based on your stored job information.
+**Supported platforms:**
+- LinkedIn
+- Internshala
+- Naukri
+- Wellfound
+- Unstop
 
-### 🔔 5. Reminder Management (to be implemented)
-- Create reminders for application deadlines and follow-ups.
-- Manage upcoming reminders from the dashboard.
-- View upcoming job deadlines.
+### 3. AI-Powered Job Assistant
+- Chat with your saved job data.
+- Ask questions about viewed and applied opportunities.
+- Retrieve job-related information using natural language.
+- Powered by OpenRouter API.
+- Uses authenticated user-specific job records as context.
 
----
+### 4. Reminders
+- Create reminders associated with saved jobs.
+- Support deadline and follow-up reminder types.
+- Set custom reminder dates and times.
+- Mark reminders as completed.
+- Update and delete reminders.
 
-## 🛠️ Tech Stack
+### 5. Authentication and Security
+- Email and password authentication.
+- Email verification.
+- Protected dashboard routes.
+- Supabase session management.
+- User-specific job access.
+- Row Level Security (RLS).
+- Authenticated API endpoints.
+
+## Tech Stack
 
 | Category | Technologies |
 |---|---|
-| Frontend | Next.js, React.js, TypeScript |
+| Frontend | Next.js, React, TypeScript |
 | Styling | Tailwind CSS |
-| Backend | Next.js API Routes |
-| Database | Supabase, PostgreSQL |
-| Browser Extension | Chrome Extension API (Manifest V3), JavaScript |
+| Backend | Next.js API Route Handlers |
+| Database | Supabase PostgreSQL |
+| Authentication | Supabase Auth, Supabase SSR |
 | AI Integration | OpenRouter API |
-| Version Control | Git, GitHub |
+| Browser Extension | Chrome Extension Manifest V3 |
+| Icons | Lucide React |
+| Deployment | Planned: Vercel |
 
----
+## Architecture
 
-## 🏗️ Architecture
+My Jen uses Next.js App Router for its frontend and backend.
 
-My Jen connects three main components:
+The Chrome extension extracts job information through explicit user interaction and communicates with the application API.
 
-1. **Chrome Extension:** Extracts job information from supported job portals when the user requests it.
-2. **Next.js Application:** Provides the dashboard, job management interface, AI assistant, and API endpoints.
-3. **Supabase Database:** Stores job information and application-related data.
+Supabase handles authentication and persistent storage, while server-side API routes verify the authenticated user before accessing their data.
 
-### Workflow
-
-```text
-       Job Portals
-            |
-            v
-     Chrome Extension
-       (Manual Extract)
-            |
-            v
-       Next.js API
-            |
-            v
-    Supabase Database
-            |
-            v
-      My Jen Dashboard
-            |
-       +----+----+
-       |         |
-       v         v
-   Job Tracker  AI Assistant
-```
-
----
-
-## 🚀 Getting Started
-
-Follow these steps to run My Jen locally.
-
-### Prerequisites
-
-- Node.js and npm
-- Google Chrome
-- A Supabase account
-- An OpenRouter API key
-
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/tharunika-19/my-jen.git
-```
-
-### 2. Navigate to the Project
-
-```bash
-cd my-jen
-```
-
-### 3. Install Dependencies
-
-```bash
-npm install
-```
-
-### 4. Configure Environment Variables
-
-Create a `.env.local` file in the project root.
-
-Add the following environment variables:
-
-```env
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
-SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
-
-OPENROUTER_API_KEY=your_openrouter_api_key
-OPENROUTER_MODEL=your_openrouter_model
-```
-
-Replace the placeholders with your own credentials.
-
-**Important:** Never commit `.env.local` or expose your service-role key or AI API key in client-side code.
-
-### 5. Run the Development Server
-
-```bash
-npm run dev -- --webpack
-```
-
-Open the application at:
+The AI assistant retrieves the user's saved job records and provides them as context to a language model through OpenRouter.
 
 ```text
-http://localhost:3000
+                 USER
+                   |
+          +--------+--------+
+          |                 |
+     Web Dashboard    Chrome Extension
+          |                 |
+          +--------+--------+
+                   |
+            Next.js Application
+                   |
+             API Route Handlers
+              /      |      \
+             /       |       \
+        Supabase  OpenRouter  Supabase
+        Auth & DB     AI      PostgreSQL
 ```
 
-### 6. Install the Chrome Extension
-
-1. Open `chrome://extensions/` in Google Chrome.
-2. Enable **Developer mode**.
-3. Click **Load unpacked**.
-4. Select the `extension` folder inside the project.
-5. Pin My Jen to your Chrome toolbar.
-
-You can now open the dashboard or manually extract job details from supported job portals.
-
----
-
-## 📁 Project Structure
+## Project Structure
 
 ```text
 my-jen/
 │
 ├── app/
 │   ├── api/
-│   │   ├── chat/
 │   │   ├── jobs/
-│   │   └── reminders/
+│   │   ├── reminders/
+│   │   └── chat/
 │   │
+│   ├── auth/
+│   │   └── callback/
+│   │
+│   ├── login/
+│   ├── signup/
+│   ├── layout.tsx
 │   └── page.tsx
 │
 ├── components/
 │   └── Reminders.tsx
 │
-├── extension/
-│   ├── background.js
-│   ├── content.js
-│   ├── manifest.json
-│   ├── popup.html
-│   ├── popup.js
-│   └── icons/
-│
 ├── lib/
 │   └── supabase/
 │       ├── admin.ts
-│       └── client.ts
+│       ├── client.ts
+│       ├── server.ts
+│       └── proxy.ts
+│
+├── extension/
+│   ├── manifest.json
+│   ├── popup.html
+│   ├── popup.js
+│   ├── content.js
+│   └── background.js
 │
 ├── public/
-├── .env.local
+├── proxy.ts
 ├── package.json
+├── tsconfig.json
 └── README.md
 ```
 
----
+## Getting Started
 
-## 🔮 Upcoming Improvements
+### Prerequisites
 
-My Jen is an evolving project. Some planned improvements include:
+- Node.js
+- npm
+- Supabase account
+- OpenRouter API key
+- Google Chrome (for the extension)
 
-- Automatic extraction of application deadlines from job listings.
-- Displaying deadlines directly in the Viewed Jobs section.
-- Automatically generating reminders based on upcoming deadlines.
-- Configurable reminder schedules and browser notifications.
-- Improved job extraction accuracy across supported job portals.
-- Secure authentication and user-specific data access.
+### 1. Clone the repository
 
----
+```bash
+git clone https://github.com/tharunika-19/my-jen.git
 
-## 🎯 Project Goal
+cd my-jen
+```
 
-The goal of My Jen is to build a practical, AI-powered career management companion that reduces the effort involved in organizing job opportunities and helps students stay on top of their internship and job applications.
+### 2. Install dependencies
 
-This project also serves as a hands-on exploration of full-stack development, browser extension development, API integration, database management, and AI-powered application features.
+```bash
+npm install
+```
 
----
+### 3. Configure environment variables
 
-## 👩‍💻 Developer
+Create a `.env.local` file in the project root.
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
+
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
+
+SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
+
+OPENROUTER_API_KEY=your_openrouter_api_key
+
+OPENROUTER_MODEL=your_openrouter_model
+
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+```
+
+**Important:** Never commit `.env.local` or expose your Supabase service-role key in browser-side code or the Chrome extension.
+
+### 4. Configure Supabase
+
+1. Create a Supabase project.
+2. Configure the required database tables.
+3. Enable email authentication.
+4. Configure the authentication callback URL.
+5. Enable Row Level Security on user-data tables.
+6. Create policies to restrict access to each user's records.
+
+Local authentication callback:
+
+```text
+http://localhost:3000/auth/callback
+```
+
+### 5. Run the application
+
+```bash
+npm run dev
+```
+
+Open:
+
+```text
+http://localhost:3000
+```
+
+For Windows environments where Turbopack native bindings are unavailable, run:
+
+```bash
+npm run dev -- --webpack
+```
+
+### 6. Load the Chrome extension
+
+1. Open Google Chrome.
+2. Navigate to `chrome://extensions`.
+3. Enable Developer mode.
+4. Click **Load unpacked**.
+5. Select the extension directory containing `manifest.json`.
+
+## API Overview
+
+### Jobs API — `/api/jobs`
+
+| Method | Description |
+|---|---|
+| GET | Retrieve authenticated user's jobs |
+| POST | Create a job |
+| PATCH | Update a job |
+| DELETE | Delete an eligible job |
+
+### Reminders API — `/api/reminders`
+
+| Method | Description |
+|---|---|
+| GET | Retrieve reminders |
+| POST | Create a reminder |
+| PATCH | Complete or update reminder notification status |
+| DELETE | Delete a reminder |
+
+### AI Chat API — `/api/chat`
+
+| Method | Description |
+|---|---|
+| POST | Send a message and receive an AI-generated response using job context |
+
+## Database
+
+My Jen uses Supabase PostgreSQL.
+
+Core tables:
+
+- `jobs` — stores job opportunity details and ownership.
+- `reminders` — stores job-related reminders.
+- `applications` — application-related records.
+- `activity_events` — tracks user activity.
+- `notes` — stores additional job-related notes.
+
+Row Level Security is enabled to protect user data. CRUD policies have been configured for the jobs and reminders tables.
+
+## Roadmap
+
+- [ ] Automated job deadline extraction.
+- [ ] Reminder notifications.
+- [ ] Improved AI responses with structured job summaries.
+- [ ] Secure authentication integration for the Chrome extension.
+- [ ] Multi-user isolation testing.
+- [ ] Production deployment.
+- [ ] Job-search analytics and insights.
+
+## Design Principles
+
+1. **Centralization:** Keep job opportunities and application information in one place.
+2. **Intentional tracking:** Save jobs through explicit user actions.
+3. **Useful AI:** Make saved job information accessible through natural-language interaction.
+4. **Privacy:** Keep user data isolated through authentication and database-level security.
+
+## Author
 
 **Tharunika Bodasu**
 
 - GitHub: [@tharunika-19](https://github.com/tharunika-19)
-- Project Repository: [My Jen](https://github.com/tharunika-19/my-jen)
+- LinkedIn: [Tharunika Bodasu](https://www.linkedin.com/in/tharunika-bodasu/)
 
 ---
 
-*Built with curiosity, consistency, and the goal of making the job search journey a little easier. ❤️*
+*My Jen — Making the job search journey a little more organized, one opportunity at a time.*
