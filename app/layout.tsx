@@ -18,10 +18,11 @@ const dmSans = DM_Sans({
 });
 
 // Website information
+// Website information
 export const metadata: Metadata = {
-  title: "My Jen | Personal Application Tracker",
+  title: "ZenTrack | Your Career Companion",
   description:
-    "Track internships, job applications, deadlines and opportunities in one place.",
+    "Track job applications, manage deadlines, and organize your career journey with ZenTrack.",
 };
 
 // Root layout of the application
