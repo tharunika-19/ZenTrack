@@ -40,6 +40,18 @@ export default function LoginPage() {
   return (
     <main className="min-h-screen flex items-center justify-center bg-[#F7F5F2] px-5 py-10">
       <div className="w-full max-w-md rounded-2xl border border-[#E7DDDA] bg-white p-8 shadow-sm">
+
+        <div className="mb-8">
+          <Link href="/login" className="inline-block">
+            <span className="font-[var(--font-lora)] text-2xl font-bold tracking-tight text-[#5D4744]">
+              ZenTrack<span className="text-[#A37F81]">.</span>
+            </span>
+          </Link>
+          <p className="mt-1 text-xs tracking-wide text-[#806C69]">
+            Your career companion
+          </p>
+        </div>
+
         <h1 className="font-[var(--font-lora)] text-3xl font-semibold text-[#5D4744]">
           Welcome back
         </h1>

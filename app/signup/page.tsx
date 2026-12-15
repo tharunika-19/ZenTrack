@@ -51,12 +51,24 @@ export default function SignupPage() {
   return (
     <main className="min-h-screen flex items-center justify-center bg-[#F7F5F2] px-5 py-10">
       <div className="w-full max-w-md rounded-2xl border border-[#E7DDDA] bg-white p-8 shadow-sm">
+
+        <div className="mb-8">
+          <Link href="/signup" className="inline-block">
+            <span className="font-[var(--font-lora)] text-2xl font-bold tracking-tight text-[#5D4744]">
+              ZenTrack<span className="text-[#A37F81]">.</span>
+            </span>
+          </Link>
+          <p className="mt-1 text-xs tracking-wide text-[#806C69]">
+            Your career companion
+          </p>
+        </div>
+
         <h1 className="font-[var(--font-lora)] text-3xl font-semibold text-[#5D4744]">
           Create your account
         </h1>
 
         <p className="mt-2 text-sm text-[#806C69]">
-          Start organizing your job and internship applications with My Jen.
+          Start organizing your job and internship applications with ZenTrack.
         </p>
 
         <form onSubmit={handleSignup} className="mt-8 space-y-5">
